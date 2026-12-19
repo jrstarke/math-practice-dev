@@ -114,3 +114,12 @@
     depth where Robo's box (y - robotUnits(y)..y) shares a height with a friend's (+1 unit), because the conga and the 20-star walk cross
     the whole screen at that depth. Worlds with no friends keep the same lane/spot (pinned by a test). If no clear depth exists (friends
     spread over every band), the least-bad one is used and he may still cross one.
+- 2026-12-16: Mastered content fades, then retires (user: "that sounds reasonable"; nothing built yet). Wish: once she has mastered a
+  concept, don't keep giving her things that are too easy (boredom). Three states per ladder: active; faded = mastered (top stage, full
+  window of 5, mean >= 0.8) drawn a quarter as often (built for number sense, senseMastered); retired = mastered AND every operation
+  the ladder serves is past the grade its top stage teaches, share 0. Retirement is derived from saved levels (no new state, no progress
+  version bump) so it is reversible. Per ladder, so shapes/blocks retire per op; shapes stage 3 = arithmetic levels 3-4 (Gr2), so
+  `shapes.addition` retires at addition > 4. Both conditions are needed: arithmetic level alone was rejected before (readiness for a blank
+  is not arithmetic skill). Found 2026-12-16: shapes and blocks have NO fade today (fixed 1/3 and 1/4 shares at stage 3), and shape
+  numbers come from numberLevelsFor(stage) <= arithmetic level, so stage 3 stays two-digit no-carry however far she climbs. Every new
+  ladder gets fade + retire from the start; retired content needs a successor (x and / blanks, place value stage 4).

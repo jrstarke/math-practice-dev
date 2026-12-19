@@ -1,5 +1,100 @@
 # WIP (updated 2026-11-22)
 
+## ROADMAP (written 2026-12-16; keep this section current, it replaces the old "Next-step candidates" list further down)
+How to read it: one line per idea = status, then **Ref** (the BC concept, with its page, and our own doc). Status words:
+LIVE (prod + dev), DEV (dev only), OPEN (not started), HOLD (decided to wait). Branch heads checked 2026-12-16:
+prod/main = 92d9661 (friends move in), dev/main = e96b0a6 (= feat/strategy-hints tip, being finished by another agent).
+Rule for any new style of problem: its own ladder from the bottom, scored apart, progress version bump
+(decisions.md 2026-11-19/20). Grade of the child: 2 (BC). Her levels 2026-12-07: add 6, sub 5, mult 4, div 5.
+
+BC pages: Grade N core = https://curriculum.gov.bc.ca/curriculum/mathematics/N/core (N = 1..9). Content elaborations
+are hidden popovers in the HTML, so read the raw page or the PDF (K-9 with elaborations):
+https://curriculum.gov.bc.ca/sites/curriculum.gov.bc.ca/files/curriculum/mathematics/en_mathematics_k-9_elab.pdf
+(WebFetch summaries drop detail; see docs/research/2026-12-16-bc-grade4-candidates.md "Why the text looked jumbled").
+Research docs: docs/research/2026-11-19-bc-curriculum-gaps.md (grade-by-grade map), 2026-11-20-bc-curriculum-recommendation.md
+(the Grade 2-3 order), 2026-12-16-bc-grade4-candidates.md (Grade 4).
+
+**Rule agreed 2026-12-16 (user: "that sounds reasonable"): active -> faded -> retired.** Nothing built yet. Goal: once she has
+mastered a concept, don't keep serving things that are too easy (boredom). See decisions.md 2026-12-16.
+- Faded = mastered (top stage, full window of 5, mean >= 0.8), drawn a quarter as often. Built for number sense only (`senseMastered`,
+  src/core/sense.ts); NOT yet for shapes or blocks.
+- Retired = mastered AND every operation the ladder serves is past the grade its top stage teaches. Share 0. Reversible: derived
+  from the saved levels each time, no new saved state, so it comes back if her arithmetic level drops.
+- Per ladder: shapes and blocks already have one ladder per op (addition, subtraction), so each retires on its own schedule.
+  Shapes stage 3 = two-digit, no carry (arithmetic levels 3-4, Gr2): `shapes.addition` retires when mastered and addition > level 4.
+  Blocks: check their number range before choosing the cutoff. Place value and skip-counting serve all ops: retire when the ops they
+  support have passed Gr3 (add/sub level 9); stage 4 (to 10 000) is their replacement.
+- Why both conditions: tying a concept to arithmetic level alone was rejected (blank-shapes design: readiness for a blank is not
+  arithmetic skill, and her arithmetic runs ahead of her grade).
+- Every new ladder needs this from day one. Retired content needs a successor: shapes -> x and / blanks (B4); place value stage 3 -> stage 4 (B5).
+- Her 2026-12-07 save (add 6, sub 5, mult 4, div 5; shapes add stage 2 / sub stage 1) is NOT mastered, so nothing would retire yet.
+  The profile pasted 2026-12-16 (add 7, shapes both at stage 3, place mastered) is the user's own TEST profile, not hers.
+- Build order when we do it: (1) fade for shapes and blocks (reuse senseMastered); (2) retire rule + tests; (3) shapes stage 4 and/or
+  x and / blanks; (4) place value stage 4.
+
+### A. Curriculum: built
+- LIVE blank shapes (missing number, `6 + [ ] = 10`). Ref: BC Gr2 patterns/equations "6 + n = 10", Gr3 "one-step equations,
+  unknown at start, middle or end" (Gr2 and Gr3 core pages). Evidence: equal-sign understanding in Gr2 predicts later algebra
+  (https://boldscience.org/understanding-of-the-equal-sign-in-grade-2-predicts-later-algebra-skills/); Knuth et al. 2006, JRME
+  (https://labweb.education.wisc.edu/knuth/taar/papers_rep_pub/JRME2006.pdf). Spec docs/superpowers/specs/2026-11-20-blank-shapes-design.md.
+- LIVE base-ten block problems. Ref: BC names no blocks; Gr2 "concrete materials, drawing pictures", Gr4 decimals "visual models,
+  such as base 10 blocks" (Gr4 core). Our choice. Spec docs/superpowers/specs/2026-11-23-block-problems-design.md.
+- LIVE number sense: skip-counting + place value (ladders `numbers.skip` / `numbers.place`). Ref: Gr2 "skip-counting by 2s, 5s, 10s
+  forward and backward from any start", "the 4 in 49 is worth 40"; Gr3 "place value to 1000", 0 as a placeholder (408). Spec
+  docs/superpowers/specs/2026-12-13-number-sense-design.md.
+- DEV mental-strategy hints (add/sub levels 1-2, ten-frames). Ref: Gr2 competency "develop mental math strategies"; strategies
+  named: make/bridge 10, decomposing, related doubles, friendly numbers, compensation (Gr2 core, add/sub facts to 20).
+  Spec docs/superpowers/specs/2026-12-15-mental-strategy-hints-design.md. Another agent finishing it: iPad checklist is at the top of
+  the 2026-12-15 RESUME entry on that branch's wip.md. Then merge to main and prod (ask first).
+- LIVE add/sub ladder 1-9, multiplication, division (levels map: add/sub 1-2 facts Gr1-2, 3-6 two-digit Gr2, 7-9 three-digit Gr3;
+  mult Gr3-4 and facts Gr5; division Gr3-5). Ref: gaps doc table; Gr3 core "multiplication and division"; Gr4 core.
+
+### B. Curriculum: open, in order (Gr2-3 gaps first, then Gr4)
+1. OPEN Coins to 100c, then coins and bills to $100. Ref: Gr1 coin values; Gr2 financial literacy "simple mixed coins to 100c";
+   Gr3 "coins and bills to $100" (Gr1-3 core pages, Financial literacy). Canada has no penny: cash rounds to 5c. Needs coin pictures.
+   Prerequisite for Gr4 money (item 9).
+2. OPEN Even and odd; comparing and ordering to 100; benchmarks 25, 50, 100. Ref: Gr2 core number concepts. Needs a tap-to-choose input
+   (D's choice buttons already exist).
+3. HOLD Telling time is "not expected" before Gr4 (Gr3 core, measurement), so time waits for item 10.
+4. OPEN Blanks in x and divide (`3 x [ ] = 12`, `20 / [ ] = 4`). Ref: Gr4 core, one-step equations "for all operations ... start
+   unknown (n + 15 = 20), change unknown (12 + n = 20), result unknown (6 + 13 = __)". Reuse the shapes ladder. We had ruled these out
+   as not yet taught (blank-shapes spec non-goals); Gr4 is where BC teaches them. Smallest Gr4 build.
+5. OPEN Place value to 10 000 (stage 4 on numbers.place) plus comparing, ordering, estimating. Ref: Gr4 core "numbers to 10 000 ...
+   comparing and ordering ... estimating large quantities"; Gr5 to 1 000 000.
+6. OPEN Patterns and rules ("what is the rule?", increasing/decreasing, tables). Ref: Gr2 increasing patterns; Gr3 "increasing and
+   decreasing patterns" with rules; Gr4 "describing pattern rules, using words and numbers". Named as a later stage in the
+   number-sense spec non-goals.
+7. HOLD Add/sub to 10 000 and 2-digit x 6-9. Ref: Gr4 core "addition and subtraction to 10 000", "two- or three-digit numbers by
+   one-digit numbers". Depth only: build when she runs out of levels. (2-digit x 6-9 was dropped 2026-10-25, user OK.)
+8. HOLD Division with remainders. Ref: Gr5 core, multiplication and division "to three digits, including division with remainders"
+   (confirmed in the raw Gr5 page 2026-12-16; not in Gr3, Gr4, Gr6 or Gr7). Earlier "unconfirmed" notes are now settled.
+9. OPEN (after coins) Money with decimal notation and making change to $100. Ref: Gr4 core financial literacy. Needs a decimal key.
+10. OPEN Telling time (analog + digital, 12/24 h, five-minute steps, "half past", "quarter to"). Ref: Gr4 core "how to tell time".
+    Needs a clock picture.
+11. HOLD Decimals to hundredths, add/subtract decimals, comparing fractions with common denominators. Ref: Gr4 core (decimals and
+    fractions); Gr3 fraction concepts. Biggest build, last.
+12. HOLD Polygons, perimeter, line symmetry, graphs, probability. Ref: Gr4 core geometry/data. Poor fit (hands-on); perimeter on a grid
+    could be typed.
+13. HOLD Hundreds flat in place-value pictures. Ref: decisions.md 2026-12-13 (BC names no flats; cost: three flats are too wide for
+    three side-by-side choices).
+
+### C. Robo and the world
+- LIVE Robo companion, world releases 1, 2, 2.1, friends move in (Beep, Boom, Room). Specs under docs/superpowers/specs/2026-11-*,
+  2026-12-14-friends-move-in-design.md. Check on her iPad: friends checklist in the 2026-12-14 RESUME entry.
+- OPEN Release 3, the world grows (areas, swipe). Spec notes in "(earlier) release 3 resume notes, 2026-11-15 night" below;
+  original spec docs/superpowers/specs/2026-11-11-robos-world-design.md ("A world that grows"). Pace: area 1 fills about day 22,
+  so this is needed within weeks of practice. Then roads/vehicles.
+- OPEN Engagement ideas from the 2026-11-08 research (section "Engagement ideas" below): gentler streak (a hint breaks the streak
+  today), short sets with a finish line and Robo's kick, unlockables earned by practice, soccer mini-game. Cautions there: reward the
+  maths not time spent, no shop or currency, never punish hint use. Evidence: character research strong, customization thin.
+
+### D. Checks and loose ends
+- iPad checks outstanding: number sense (the problems), strategy hints (fresh profile needed: her levels are past 2), friends.
+  Her real save: houses and no friends, so her next right answer opens a move-in per vacant house (expected).
+- Older minors: multiplication picture questions (tiny 968x5 blocks on SE, pictures smaller than room, faint .part.hl); Robo
+  deferred minors; re-check the old iPad landscape overlap now she is on iPadOS 18.7.11; skip-row answer-box count reveals digit count.
+- This list replaces "Next-step candidates" under RESUME HERE (items 1-9 there are all carried over or done).
+
 ## >>> RESUME HERE (updated 2026-12-14)
 - **2026-12-14 (latest): FRIENDS MOVE IN is BUILT on branch feat/friends-move-in (local, NOT pushed, NOT merged).** Beep, Boom and Room move into her houses (she picks who, one house at a time) and wave beside them in the world celebrations. Spec docs/superpowers/specs/2026-12-14-friends-move-in-design.md. Unit tests + build green; layout check `FRIENDS_ONLY=1` (running.md item 12) and `WORLD_ONLY=1` pass on the four views. The check found Robo walking over Room in the walk/conga; fixed in spot.ts (decisions.md). **Next: user reviews/merges and pushes to dev, then on HER iPAD (spec's last section):** (1) place a house: the move-in follows; the dimmed world shows which house; (2) the three friend buttons are easy to tap and read; (3) a friend beside a house looks like her drawing at that size; a nearer house covers them correctly; (4) in a 20-star walk, the conga and a day celebration each friend waves in their own way, Robo is never on top of one; (5) with Reduce Motion on, nothing moves. Also: her real save has houses and no friends, so her next right answer after the update opens a move-in per vacant house (expected). Known, left: the celebration words can cover a friend (seen on ip15, 20-star walk: the words hide Room); the bright zone is the house's -30..30 box, its roof eave stroke pokes a few px past it.
 - **2026-12-13 (latest): NUMBER SENSE (skip-counting + place value) is BUILT and LIVE ON DEV ONLY** (dev main = a5f17ff = branch feat/number-sense, 12 commits, 1097 tests; local main still 9faa6e5, prod untouched). Spec docs/superpowers/specs/2026-12-13-number-sense-design.md (approved), plan docs/superpowers/plans/2026-12-13-number-sense.md. Progress v12 (numbers.skip/place). **Next: user checks dev on her iPad (checklist in the 2026-12-13 entry below; ?numberShare=1 on dev shows them often), then merge feat/number-sense to main and push prod (ask first).** Left on purpose: skip-row answer-box count reveals digit count (no 2-box floor; user may want one); D tens-asked right answer never the smallest choice; a ladder at stage 3 with a clean window fades to 1/4 share; hundreds flat deferred (decisions.md). After that: item 3 (mental-strategy hints), coins = item 4, release 3 (world grows). Playwright chromium is in /tmp/claude-1000/pw (lost on restart; reinstall per running.md).
