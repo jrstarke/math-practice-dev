@@ -1,6 +1,6 @@
 # Stacked multiplication and division (carry boxes, short division)
 
-Status: APPROVED by the user 2026-12-24. Plan: docs/superpowers/plans/2026-12-24-stacked-mult-div.md. Not built. Research: `docs/research/2026-12-24-stacked-division-and-multiplication.md`. Decisions: `.context/decisions.md` (2026-12-24, three entries).
+Status: BUILT on feat/stacked-mult-div (2026-12-24), awaiting merge. Plan: docs/superpowers/plans/2026-12-24-stacked-mult-div.md. Research: `docs/research/2026-12-24-stacked-division-and-multiplication.md`. Decisions: `.context/decisions.md` (2026-12-24, three entries).
 
 ## Intent
 Addition and subtraction are stacked columns with small optional boxes for carry and borrow marks. Multiplication and division with 2- and 3-digit numbers are still one horizontal line with one answer row and nowhere to put a mark (`214 × 3 = ▢▢▢▢`, `516 ÷ 3 = ▢▢▢`). The user: that feels odd, "especially with 3-digit operands". Stack them the same way, nothing fancier. The user rejected a fuller design (a row of working per place); step-by-step working, if any, belongs in hints.
