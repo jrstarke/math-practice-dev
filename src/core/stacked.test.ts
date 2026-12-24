@@ -29,3 +29,9 @@ test('multiplication and division levels 7-8 all stack; levels 1-6 and 9 never d
     }
   }
 });
+
+test('a division that is not a whole-number fact never stacks and never hangs (÷ 0, 105 ÷ 2)', () => {
+  expect(isStacked(d(5, 0))).toBe(false);
+  expect(isStacked(d(0, 0))).toBe(false);
+  expect(isStacked(d(105, 2))).toBe(false);
+});

@@ -11,6 +11,7 @@ const FACT_FACTORS = new Set([10, 100]);
  * The rule is on the numbers, not the level, so a later level follows it too.
  */
 export function isStacked(p: Problem): boolean {
+  if (p.op === '÷' && (p.b <= 0 || !Number.isInteger(p.a / p.b))) return false; // not a whole-number division: no quotient to read
   const factors = p.op === '×' ? [p.a, p.b] : p.op === '÷' ? [p.a / p.b, p.b] : [];
   return factors.some(f => digitsOf(f).length >= 2 && !FACT_FACTORS.has(f));
 }
