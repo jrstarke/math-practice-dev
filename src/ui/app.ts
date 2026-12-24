@@ -29,6 +29,7 @@ import { createInstallTip, shouldShowInstallTip } from './installTip';
 import { createNumberPad, keyFromKeyboard } from './numberPad';
 import { fitPicture, renderFrames, renderPicture } from './pictureView';
 import { renderColumnProblem, type Phase } from './problemView';
+import { renderStackedDivision } from './stackedDivisionView';
 import { chooseMode, laneTop, momentSize, peekPosition, placeUp, spotPosition, union, type Box, type RoboMode } from './robo/layout';
 import { createRobo, type MomentPlace } from './robo/robo';
 import type { SoundPlayer } from './sound';
@@ -493,7 +494,8 @@ export function mountApp(deps: AppDeps): { destroy(): void } {
 
   function render() {
     const renderFn = problem.money ? renderMoneyProblem : problem.sense ? renderSenseProblem : problem.form ? renderBlockProblem : problem.shape ? renderBlankProblem
-      : (problem.op === '×' || problem.op === '÷') && !isStacked(problem) ? renderHorizontalProblem : renderColumnProblem;
+      : (problem.op === '×' || problem.op === '÷') && !isStacked(problem) ? renderHorizontalProblem
+      : problem.op === '÷' ? renderStackedDivision : renderColumnProblem;
     const building = isBuildProblem(problem);
     const shownTable = building && (phase === 'passing' || phase === 'passed') ? passCoins(problem.money!) : table;
     const vm = { problem, entry, ghosts: reveal.ghosts, highlight: reveal.column, phase,

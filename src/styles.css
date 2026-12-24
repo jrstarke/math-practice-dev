@@ -601,3 +601,11 @@ button.bill:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 
 /* A big dollars pile (bills are wide) would wrap to two tall rows and push the answer boxes off the stage: smaller pieces for 5+ and 6+. */
 .money-problem[data-kind='dollars'] .coin-pile:has(> :nth-child(5)) { --coin: min(40px, 9cqw); gap: 6px; }
 .money-problem[data-kind='dollars'] .coin-pile:has(> :nth-child(6)) { --coin: min(34px, 8cqw); }
+
+/* Stacked (short) division: answer boxes and remainder boxes over `divisor ) dividend`. The divisor takes the width of the
+   blank lead cell the other two rows start with, so the digits line up. */
+.problem.stacked-division { align-items: flex-start; }
+.div-line { display: flex; align-items: center; }
+.divisor { width: var(--cell); display: flex; align-items: center; justify-content: center; font-size: calc(var(--cell) * 0.8); font-weight: 800; }
+.row.dividend { border-top: 6px solid var(--ink); border-left: 6px solid var(--ink); border-top-left-radius: 16px; box-sizing: content-box; }
+.div-op-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
