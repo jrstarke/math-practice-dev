@@ -2,6 +2,7 @@ import { answerOf } from '../core/arith';
 import { localDate } from '../core/days';
 import { focusAnswer, focusScratch, initialEntry, markWrong, pressKey, setScratch, type EntryState, type Key } from '../core/entry';
 import { maxAnswerLength } from '../core/levels';
+import { isStacked } from '../core/stacked';
 import type { Progress } from '../core/progress';
 import type { Rng } from '../core/rng';
 import { BLOCK_SHARE } from '../core/blocks';
@@ -492,7 +493,7 @@ export function mountApp(deps: AppDeps): { destroy(): void } {
 
   function render() {
     const renderFn = problem.money ? renderMoneyProblem : problem.sense ? renderSenseProblem : problem.form ? renderBlockProblem : problem.shape ? renderBlankProblem
-      : problem.op === '×' || problem.op === '÷' ? renderHorizontalProblem : renderColumnProblem;
+      : (problem.op === '×' || problem.op === '÷') && !isStacked(problem) ? renderHorizontalProblem : renderColumnProblem;
     const building = isBuildProblem(problem);
     const shownTable = building && (phase === 'passing' || phase === 'passed') ? passCoins(problem.money!) : table;
     const vm = { problem, entry, ghosts: reveal.ghosts, highlight: reveal.column, phase,

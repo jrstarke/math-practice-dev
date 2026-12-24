@@ -1,4 +1,6 @@
 import { digitsOf } from '../core/arith';
+import { maxAnswerLength } from '../core/levels';
+import { isStacked } from '../core/stacked';
 import type { EntryState } from '../core/entry';
 import type { Op, Problem } from '../core/types';
 import { el } from './dom';
@@ -27,8 +29,8 @@ function hasScratchBox(p: Problem, c: number): boolean {
   switch (p.op) {
     case '-': return c < digitsOf(p.a).length; // borrows
     case '+': return c >= 1;                   // carries
-    case '×':                                  // multiplication and division use the horizontal layout,
-    case '÷': return false;                    // no scratch boxes
+    case '×': return isStacked(p) && c >= 1;  // a stacked multiplication: carries, like addition
+    case '÷': return isStacked(p) && c < digitsOf(p.a).length - 1; // short division: the remainder carried to the next digit
   }
 }
 
@@ -46,7 +48,8 @@ export function scratchColumns(p: Problem): number[] {
 export function renderColumnProblem(container: HTMLElement, vm: ProblemViewModel): void {
   const { problem: p, entry, ghosts, highlight, phase } = vm;
   const aDigits = digitsOf(p.a), bDigits = digitsOf(p.b);
-  const cols = Math.max(aDigits.length + 1, bDigits.length + 1, entry.answer.length);
+  // A stacked multiplication has a fixed answer width (maxAnswerLength), so the box count never hints at the answer.
+  const cols = p.op === '×' ? Math.max(aDigits.length, maxAnswerLength(p)) : Math.max(aDigits.length + 1, bDigits.length + 1, entry.answer.length);
   const boxes = new Set(scratchColumns(p));
 
   // One row = operator cell + `cols` digit cells, highest column on the left.
