@@ -2163,3 +2163,84 @@ describe('number-sense problems', () => {
     }
   });
 });
+
+// Stacked multiplication and division (levels 7-8): one op unlocked at a known level, so every problem is that op.
+const stackedOnly = (op: 'multiplication' | 'division', level: number): Progress => ({
+  ...defaultProgress(),
+  unlocked: [op],
+  multiplication: { level: op === 'multiplication' ? level : 5, window: [], calibrationLeft: 0 },
+  division: { level: op === 'division' ? level : 1, window: [], calibrationLeft: 0 },
+});
+const firstDigitSmall = (c: { a: number; b: number }) => Math.floor(c.a / 10 ** (String(c.a).length - 1)) < c.b;
+/** The first seed whose first problem satisfies `want`. */
+function seedWhere(p: Progress, want: (c: { a: number; b: number }) => boolean) {
+  for (let seed = 1; seed < 600; seed++) {
+    const s = setup(seed, {}, p);
+    if (want(s.current())) return seed;
+  }
+  throw new Error('no seed found');
+}
+const boxes = (s: ReturnType<typeof setup>) => [...s.root.querySelectorAll('[data-role="answer"] [data-col]')].map(c => c.textContent);
+
+test('stacked division: levels 7-8 draw short division with remainder boxes; a first digit smaller than the divisor leaves its box empty', () => {
+  const p = stackedOnly('division', 8);
+  const s = setup(seedWhere(p, firstDigitSmall), {}, p);
+  const c = s.current();
+  expect(s.q('.problem.stacked-division')).not.toBeNull();
+  expect(s.root.querySelectorAll('[data-scratch]').length).toBe(String(c.a).length - 1);
+  s.typeAnswer(c.a / c.b);
+  expect(boxes(s)[0]).toBe('');
+  s.tap('[data-key="submit"]');
+  expect(s.saved[0].streak).toBe(1);
+});
+
+test('stacked division: an inner zero in the answer is typed and accepted (306 ÷ 3 = 102 style)', () => {
+  const p = stackedOnly('division', 8);
+  const s = setup(seedWhere(p, c => String(c.a / c.b).slice(1, -1).includes('0')), {}, p);
+  s.typeAnswer(s.correctAnswer());
+  s.tap('[data-key="submit"]');
+  expect(s.saved[0].streak).toBe(1);
+});
+
+test('a zero typed first is replaced by the next key: 0 then 2 is 2, never 02', () => {
+  const s = setup(1, {}, stackedOnly('division', 8));
+  s.tap('[data-key="0"]');
+  s.tap('[data-key="2"]');
+  expect(s.answerText()).toBe('2');
+});
+
+test('the small boxes are optional: focus, type, Check returns to the answer without submitting, and junk never marks a right answer wrong', () => {
+  const s = setup(1, {}, stackedOnly('division', 8));
+  const box = s.q('[data-scratch="1"]')!;
+  box.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  expect(s.q('[data-scratch="1"]')!.classList.contains('focused')).toBe(true);
+  s.tap('[data-key="4"]');
+  expect(s.q('[data-scratch="1"]')!.textContent).toBe('4');
+  s.tap('[data-key="submit"]');
+  expect(s.saved.length).toBe(0);
+  expect(s.q('[data-scratch="1"]')!.classList.contains('focused')).toBe(false);
+  s.typeAnswer(s.correctAnswer());
+  s.tap('[data-key="submit"]');
+  expect(s.saved[0].streak).toBe(1);
+});
+
+test('stacked multiplication: a column with carry boxes and a fixed answer width; the right answer scores whatever the carries say', () => {
+  const s = setup(1, {}, stackedOnly('multiplication', 8));
+  expect(s.q('.problem.horizontal')).toBeNull();
+  expect(s.root.querySelectorAll('[data-scratch]').length).toBeGreaterThan(0);
+  expect(boxes(s).length).toBe(4);
+  s.q('[data-scratch="1"]')!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+  s.tap('[data-key="9"]');
+  s.tap('[data-key="submit"]');
+  s.typeAnswer(s.correctAnswer());
+  s.tap('[data-key="submit"]');
+  expect(s.saved[0].streak).toBe(1);
+});
+
+test('facts stay on one line: division level 6 and multiplication level 6 have no remainder or carry boxes', () => {
+  for (const op of ['division', 'multiplication'] as const) {
+    const s = setup(1, {}, stackedOnly(op, 6));
+    expect(s.q('.problem.horizontal')).not.toBeNull();
+    expect(s.root.querySelectorAll('[data-scratch]').length).toBe(0);
+  }
+});
