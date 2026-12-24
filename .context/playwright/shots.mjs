@@ -30,7 +30,7 @@ const withShare = q => {
 // (see src/core/path.ts pickOp); the retry loop below stays only as a safety net.
 const OP = process.env.OP ?? '×';
 const OP_KEY = OP === '÷' ? 'division' : 'multiplication';
-const LEVELS = OP === '÷' ? [1, 2, 6, 7, 8, 9] : [1, 7, 8, 9];
+const LEVELS = process.env.LEVELS ? JSON.parse(process.env.LEVELS) : OP === '÷' ? [1, 2, 6, 7, 8, 9] : [1, 7, 8, 9]; // LEVELS=[7,8] runs just those (the stacked levels)
 const nine = { level: 9, window: [], calibrationLeft: 0 };
 function progressFor(level) {
   return {

@@ -536,6 +536,8 @@ export function mountApp(deps: AppDeps): { destroy(): void } {
     // A fact whose hints draw ten-frames keeps room for them under the problem from the start (styles.css), so the frames
     // are big enough to count and the problem never shrinks when the first hint shows.
     problemArea.toggleAttribute('data-frames', steps.some(s => s.frame));
+    // A stacked multiplication or division is a taller column than the one-line equation the picture budget assumes (styles.css).
+    problemArea.toggleAttribute('data-stacked', isStacked(problem));
     hintsShown = 0;
     wrongChoices = [];
     reveal = revealState(steps, 0);

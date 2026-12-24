@@ -609,3 +609,16 @@ button.bill:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 
 .divisor { width: var(--cell); display: flex; align-items: center; justify-content: center; font-size: calc(var(--cell) * 0.8); font-weight: 800; }
 .row.dividend { border-top: 6px solid var(--ink); border-left: 6px solid var(--ink); border-top-left-radius: 16px; box-sizing: content-box; }
 .div-op-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* A stacked multiplication/division is a column about 3.46 cells + 22px tall, like addition, not the one-line equation the base
+   --picture-budget assumes (1.84 cells). The --cell formula already hands that column the whole height, so the hint picture
+   was left 1-40px (clipped on her iPad in portrait and on phones). Like a fact with ten-frames (data-frames above), the column
+   gives up to 96px of its height to the picture from the start, never so much that its cell drops under 42px, and the picture's
+   budget is the room really left under the column. */
+@supports (container-type: size) {
+  .problem-area[data-stacked] :is(.problem-anchor, .picture-host) {
+    --picture-room: min(96px, max(0px, 100cqh - var(--bubble-room) - 22px - 42px * 3.46));
+    --cell: min(84px, 100cqw / 5.8, (100cqh - var(--bubble-room) - 22px - var(--picture-room)) / 3.46);
+  }
+  .problem-area[data-stacked] .picture-host { --picture-budget: max(56px, calc(100cqh - var(--bubble-room) - var(--cell) * 3.46 - 22px)); }
+}

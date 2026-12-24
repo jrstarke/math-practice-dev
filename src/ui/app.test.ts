@@ -2244,3 +2244,9 @@ test('facts stay on one line: division level 6 and multiplication level 6 have n
     expect(s.root.querySelectorAll('[data-scratch]').length).toBe(0);
   }
 });
+
+test('data-stacked marks the problem area for stacked problems only (the picture budget reads it)', () => {
+  expect(setup(1, {}, stackedOnly('division', 8)).q('[data-role="problem-area"]')!.hasAttribute('data-stacked')).toBe(true);
+  expect(setup(1, {}, stackedOnly('multiplication', 7)).q('[data-role="problem-area"]')!.hasAttribute('data-stacked')).toBe(true);
+  expect(setup(1, {}, stackedOnly('multiplication', 6)).q('[data-role="problem-area"]')!.hasAttribute('data-stacked')).toBe(false);
+});
